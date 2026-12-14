@@ -8,10 +8,10 @@
 Icon[]
 
 # nvim
-nvim*/**/.luarc.json
-nvim*/**/nvim-pack-lock.json
-nvim*/lazy-lock.json
-nvim*/spell/*
+config*/**/.luarc.json
+config*/**/nvim-pack-lock.json
+config*/lazy-lock.json
+config*/spell/*
 
 # private configurations
 private.*
