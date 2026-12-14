@@ -1,0 +1,22 @@
+# backup, swap
+*.swp
+*~
+*.bak
+
+# macOS
+.DS_Store
+Icon[]
+
+# nvim
+nvim*/**/.luarc.json
+nvim*/**/nvim-pack-lock.json
+nvim*/lazy-lock.json
+nvim*/spell/*
+
+# private configurations
+private.*
+*.private
+*.private.*
+
+# keep
+!.keep
