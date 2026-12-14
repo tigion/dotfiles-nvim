@@ -5,7 +5,7 @@
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SOURCE="$DIR/config"
+SOURCE="$DIR/nvim"
 TARGET="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 
 if [[ ! -d "$SOURCE" ]]; then

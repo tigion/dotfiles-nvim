@@ -5,19 +5,19 @@ My personal Neovim configuration.
 ## Features
 
 - Uses `vim.pack` for plugin management
-- Used plugins are under `nvim/config/plugin` configured
+- Used plugins are under `nvim/plugin/` configured
 
 ## Usage
 
 Clone the repo and run the script from its root:
 
 ```bash
-git clone https://github.com/tigion/nvim
-cd nvim
+git clone https://github.com/tigion/dotfiles-nvim
+cd dotfiles-nvim
 ./install.sh
 ```
 
-This symlinks `nvim/config` to `~/.config/nvim` (or `$XDG_CONFIG_HOME/nvim` if set).
+This symlinks `nvim` to `~/.config/nvim` (or `$XDG_CONFIG_HOME/nvim` if set).
 
 - An existing config is renamed to `nvim.bak.<YYYYMMDD-HHMMSS>`.
 - If `~/.config/nvim` already points to the repo config, nothing happens.
