@@ -6,6 +6,5 @@
 require('tigion.core')
 
 -- Plugins
-require('tigion.utils.plugin').refresh_stats()
 require('tigion.utils.plugin').fetch_updates()
 IS_ALLOWED_PLUGIN = require('tigion.utils.check').is_allowed_host()
