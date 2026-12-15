@@ -1,4 +1,4 @@
--- Build after installation or update
+-- Build server after install or update nvim-asciidoc-preview
 vim.api.nvim_create_autocmd('PackChanged', {
   callback = function(ev)
     local name, kind = ev.data.spec.name, ev.data.kind
@@ -16,25 +16,17 @@ vim.pack.add({
   {
     src = 'https://github.com/tigion/nvim-asciidoc-preview',
     -- src = 'file://' .. os.getenv('HOME') .. '/projects/neovim/nvim-asciidoc-preview',
-    load = false,
   },
 })
 
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'asciidoc',
-  callback = function()
-    vim.cmd.packadd('nvim-asciidoc-preview')
-
-    require('asciidoc-preview').setup({
-      server = {
-        -- port = 11234,
-        -- hostname = '127.0.0.1',
-        converter = 'js', -- js or cmd
-      },
-      preview = {
-        --   position = 'current',
-        use_asciidoctor_configs = false,
-      },
-    })
-  end,
+require('asciidoc-preview').setup({
+  server = {
+    -- port = 11234,
+    -- hostname = '127.0.0.1',
+    converter = 'js', -- js or cmd
+  },
+  preview = {
+    --   position = 'current',
+    use_asciidoctor_configs = false,
+  },
 })
