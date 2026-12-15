@@ -15,6 +15,7 @@ vim.pack.add({
   -- documents to Neovim.
   {
     src = 'https://github.com/tigion/nvim-asciidoc-preview',
+    -- src = 'file://' .. os.getenv('HOME') .. '/projects/neovim/nvim-asciidoc-preview',
     load = false,
   },
 })
