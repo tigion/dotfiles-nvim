@@ -14,6 +14,34 @@ local cached_plugin_stats = {
   updates = 0,
 }
 
+local stats_file = vim.fn.stdpath('state') .. '/utils_plugin_stats.json'
+
+---Load cached plugin stats from file.
+local function load_stats()
+  local file = io.open(stats_file, 'r')
+  if not file then return end
+
+  local content = file:read('*a')
+  file:close()
+
+  local ok, stats = pcall(vim.json.decode, content)
+  if not ok or type(stats) ~= 'table' then return end
+
+  for key, value in pairs(stats) do
+    if cached_plugin_stats[key] ~= nil and type(value) == 'number' then cached_plugin_stats[key] = value end
+  end
+end
+
+load_stats()
+
+---Save cached plugin stats to file.
+local function save_stats()
+  local file = io.open(stats_file, 'w')
+  if not file then return end
+  file:write(vim.json.encode(cached_plugin_stats))
+  file:close()
+end
+
 ---Returns the cached plugin stats.
 ---@return PluginStats
 function M.stats()
@@ -38,10 +66,25 @@ function M.refresh_stats(fetch)
     if plugin.rev_to and plugin.rev ~= plugin.rev_to then updates = updates + 1 end
   end
 
-  cached_plugin_stats.count = count
-  cached_plugin_stats.active = active
-  cached_plugin_stats.inactive = count - active
-  cached_plugin_stats.updates = updates
+  local stats = {
+    count = count,
+    active = active,
+    inactive = count - active,
+    updates = updates,
+  }
+
+  local changed = not vim.deep_equal(cached_plugin_stats, stats)
+
+  if not changed then return end
+
+  cached_plugin_stats = stats
+  save_stats()
+
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_get_option_value('filetype', { buf = bufnr }) == 'snacks_dashboard' then
+      require('snacks').dashboard.update()
+    end
+  end
 end
 
 ---Returns true if at least one plugin has a pending update.
