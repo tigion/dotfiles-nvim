@@ -7,14 +7,15 @@ local M = {}
 ---@field updates integer
 
 ---@type PluginStats
-local cached_plugin_stats = {
+local cached_stats = {
   count = 0,
   active = 0,
   inactive = 0,
   updates = 0,
 }
 
-local stats_file = vim.fn.stdpath('state') .. '/utils_plugin_stats.json'
+local state_dir = vim.fn.stdpath('state') .. '/tigion'
+local stats_file = state_dir .. '/plugin_stats.json'
 
 ---Load cached plugin stats from file.
 local function load_stats()
@@ -28,7 +29,7 @@ local function load_stats()
   if not ok or type(stats) ~= 'table' then return end
 
   for key, value in pairs(stats) do
-    if cached_plugin_stats[key] ~= nil and type(value) == 'number' then cached_plugin_stats[key] = value end
+    if cached_stats[key] ~= nil and type(value) == 'number' then cached_stats[key] = value end
   end
 end
 
@@ -36,9 +37,10 @@ load_stats()
 
 ---Save cached plugin stats to file.
 local function save_stats()
+  vim.fn.mkdir(state_dir, 'p')
   local file = io.open(stats_file, 'w')
   if not file then return end
-  file:write(vim.json.encode(cached_plugin_stats))
+  file:write(vim.json.encode(cached_stats))
   file:close()
 end
 
@@ -46,10 +48,10 @@ end
 ---@return PluginStats
 function M.stats()
   return {
-    count = cached_plugin_stats.count,
-    active = cached_plugin_stats.active,
-    inactive = cached_plugin_stats.inactive,
-    updates = cached_plugin_stats.updates,
+    count = cached_stats.count,
+    active = cached_stats.active,
+    inactive = cached_stats.inactive,
+    updates = cached_stats.updates,
   }
 end
 
@@ -73,39 +75,51 @@ function M.refresh_stats(fetch)
     updates = updates,
   }
 
-  local changed = not vim.deep_equal(cached_plugin_stats, stats)
+  local changed = not vim.deep_equal(cached_stats, stats)
 
   if not changed then return end
 
-  cached_plugin_stats = stats
+  cached_stats.count = stats.count
+  cached_stats.active = stats.active
+  cached_stats.inactive = stats.inactive
+  cached_stats.updates = stats.updates
+
   save_stats()
 
+  -- Refresh Snacks dashboard if it exist and is open.
+  local ok, snacks = pcall(require, 'snacks')
+  if not ok then return end
   for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
     if vim.api.nvim_get_option_value('filetype', { buf = bufnr }) == 'snacks_dashboard' then
-      require('snacks').dashboard.update()
+      snacks.dashboard.update()
     end
   end
 end
 
 ---Returns true if at least one plugin has a pending update.
 ---@return boolean
-function M.has_updates() return cached_plugin_stats.updates > 0 end
+function M.has_updates() return cached_stats.updates > 0 end
 
 ---Returns a status string like ` 3`, or an empty string without updates.
 ---@return string
 function M.updates()
-  local updates = cached_plugin_stats.updates
+  local updates = cached_stats.updates
   return updates > 0 and ' ' .. updates or ''
 end
+
+local fetching = false
 
 ---Fetches plugin updates in the background and refreshes the cached stats.
 ---Uses `vim.system` to run in the background, so it doesn't block the main Neovim process.
 function M.fetch_updates()
+  if fetching then return end
+  fetching = true
   vim.system(
-    { 'nvim', '--clean', '--headless', '+lua vim.pack.get(nil, { offline = false })', '+qa!' },
+    { vim.v.progpath, '--clean', '--headless', '+lua vim.pack.get(nil, { offline = false })', '+qa!' },
     { text = true },
     function(out)
       vim.schedule(function()
+        fetching = false
         if out.code == 0 then M.refresh_stats() end
       end)
     end
