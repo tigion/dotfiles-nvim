@@ -126,14 +126,32 @@ function M.fetch_updates()
   )
 end
 
--- Refresh plugin stats on PackChanged event, but debounce it to avoid too many refreshes.
 local group = vim.api.nvim_create_augroup('UtilPluginStats', { clear = true })
-local timer = assert(vim.uv.new_timer())
-vim.api.nvim_create_autocmd('PackChanged', {
+
+-- Fetch plugin updates on VimEnter, so all vim.pack.add() calls have been made and
+-- we can get the full list of plugins.
+vim.api.nvim_create_autocmd('VimEnter', {
   group = group,
+  once = true,
   callback = function()
-    timer:stop()
-    timer:start(200, 0, vim.schedule_wrap(function() M.refresh_stats() end))
+    M.fetch_updates()
+
+    -- Refresh plugin stats on PackChanged event, but debounce it to avoid too many refreshes.
+    local timer = assert(vim.uv.new_timer())
+    vim.api.nvim_create_autocmd('PackChanged', {
+      group = group,
+      callback = function()
+        timer:stop()
+        timer:start(
+          500,
+          0,
+          vim.schedule_wrap(function()
+            timer:close()
+            M.refresh_stats()
+          end)
+        )
+      end,
+    })
   end,
 })
 
