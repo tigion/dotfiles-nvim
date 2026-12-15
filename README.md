@@ -1,11 +1,14 @@
-# nvim
+# dotfiles-nvim
 
-My personal Neovim configuration.
+My personal Neovim configuration. All my other dotfiles can be found in
+[dotfiles](https://github.com/tigion/dotfiles).
 
 ## Features
 
-- Uses `vim.pack` for plugin management
-- Used plugins are under `nvim/plugin/` configured
+- Uses `vim.pack` for plugin management (plugins are under `nvim/plugin/`
+  configured)
+- Install script links `nvim` to config directory, backs up existing config
+  and installs dependencies (spell files)
 
 ## Usage
 
