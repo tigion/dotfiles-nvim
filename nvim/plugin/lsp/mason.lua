@@ -17,7 +17,7 @@ vim.api.nvim_create_autocmd('UIEnter', {
 
     mason_lspconfig.setup({
       ensure_installed = {
-        'basedpyright', -- Python (LSP, better fork of pyright) -- Replaces `pyright`
+        -- 'basedpyright', -- Python (LSP, better fork of pyright) -- Replaces `pyright`
         'bashls', -- Bash (LSP, bash-language-server)
         'biome', -- JavaScript, TypeScript (LSP, Linter, Formatter) -- TODO: Needs testing to replace eslint.
         'clangd', -- C, C++ (LSP)
@@ -34,6 +34,7 @@ vim.api.nvim_create_autocmd('UIEnter', {
         'ruff', -- Python (LSP, Linter, Formatter)
         'rust_analyzer', -- Rust (LSP)
         -- 'ts_ls', -- JavaScript, TypeScript (LSP, typescript-language-server) -- Replaced by `vtsls`
+        'ty', -- Python (LSP) -- Replaces `basedpyright`
         'typos_lsp', -- * (LSP, typos-lsp, Code Spell Checker)
         'vimls', -- VimScript (LSP, vim-language-server)
         'vtsls', -- JavaScript, TypeScript, Vue via vue_ls -- Replaces `ts_ls`
