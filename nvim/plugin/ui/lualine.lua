@@ -19,7 +19,7 @@ require('lualine').setup({
     -- component_separators = { left = '┊', right = '┊' },
     component_separators = { left = '', right = '' },
     -- component_separators = { left = '', right = '' },
-    disabled_filetypes = {},
+    disabled_filetypes = { 'snacks_dashboard' },
     -- globalstatus = false,
   },
   sections = {
