@@ -53,7 +53,7 @@ opt.smoothscroll = true
 
 -- Indentation
 opt.tabstop = 2
-opt.shiftwidth = 0  -- 0: use tabstop
+opt.shiftwidth = 0 -- 0: use tabstop
 opt.softtabstop = -1 -- -1: use shiftwidth
 opt.expandtab = true
 opt.breakindent = true
