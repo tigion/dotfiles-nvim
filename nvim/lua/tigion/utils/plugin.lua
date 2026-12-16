@@ -126,33 +126,25 @@ function M.fetch_updates()
   )
 end
 
-local group = vim.api.nvim_create_augroup('UtilPluginStats', { clear = true })
+function M.create_autocmds()
+  local group = vim.api.nvim_create_augroup('TigionAutoCommands', { clear = true })
 
--- Fetch plugin updates on VimEnter, so all vim.pack.add() calls have been made and
--- we can get the full list of plugins.
-vim.api.nvim_create_autocmd('VimEnter', {
-  group = group,
-  once = true,
-  callback = function()
-    M.fetch_updates()
-
-    -- Refresh plugin stats on PackChanged event, but debounce it to avoid too many refreshes.
-    local timer = assert(vim.uv.new_timer())
-    vim.api.nvim_create_autocmd('PackChanged', {
-      group = group,
-      callback = function()
-        timer:stop()
-        timer:start(
-          500,
-          0,
-          vim.schedule_wrap(function()
-            timer:close()
-            M.refresh_stats()
-          end)
-        )
-      end,
-    })
-  end,
-})
+  -- Refresh plugin stats on PackChanged event, but debounce it to avoid too many refreshes.
+  local timer = assert(vim.uv.new_timer())
+  vim.api.nvim_create_autocmd('PackChanged', {
+    group = group,
+    callback = function()
+      timer:stop()
+      timer:start(
+        500,
+        0,
+        vim.schedule_wrap(function()
+          timer:close()
+          require('tigion.utils.plugin').refresh_stats()
+        end)
+      )
+    end,
+  })
+end
 
 return M
