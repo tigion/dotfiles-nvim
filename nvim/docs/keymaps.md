@@ -49,6 +49,7 @@
   - [ftplugin](#ftplugin)
     - [AsciiDoc](#asciidoc)
     - [Help](#help)
+    - [Markdown](#markdown)
 <!--toc:end-->
 
 <!-- prettier-ignore-end -->
@@ -507,13 +508,22 @@ Text objects:
 
 ### AsciiDoc
 
-| Mode | Keymap       | Description                                  |
-| ---- | ------------ | -------------------------------------------- |
-| `n`  | `<Leader>Ah` | Find headers (from level 2)                  |
-| `n`  | `<Leader>AH` | Find headers (from level 2) to location list |
+| Mode | Keymap       | Description                                      |
+| ---- | ------------ | ------------------------------------------------ |
+| `n`  | `<Leader>A1` | Change Markdown to Asciidoctor code blocks       |
+| `n`  | `<Leader>Ah` | Find headers (from level 2)                      |
+| `n`  | `<Leader>AH` | Find headers (from level 2) to location list     |
 
 ### Help
 
 | Mode | Keymap | Description                              |
 | ---- | ------ | ---------------------------------------- |
 | `n`  | `gh`   | Go to help tag (definition) like `<C-]>` |
+
+### Markdown
+
+| Mode | Keymap       | Description                                  |
+| ---- | ------------ | -------------------------------------------- |
+| `n`  | `<Leader>A1` | Fix TOC generated from Marksman              |
+| `n`  | `<Leader>Ah` | Find headers (from level 2)                  |
+| `n`  | `<Leader>AH` | Find headers (from level 2) to location list |
