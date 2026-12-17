@@ -36,13 +36,6 @@ vim.keymap.set('n', 'Ä', '}', { remap = true })
 -- vim.o      ... string
 -- vim.opt    ... table
 
--- Global options
-keymap.set('', '<F7>', '<Cmd>set wrap!<CR>', { desc = 'Toggle line wrap' })
-keymap.set('', '<F8>', '<Cmd>set relativenumber!<CR>', { desc = 'Toggle relative line numbers' })
-keymap.set('', '<F9>', '<Cmd>set number!<CR>', { desc = 'Toggle line numbers' })
-keymap.set('', '<F10>', '<Cmd>set spell!<CR>', { desc = 'Toggle spell checking' })
-
--- Local options
 keymap.set('n', '<Leader>tow', '<Cmd>setlocal wrap!<CR>', { desc = 'Toggle line wrap (local)' })
 keymap.set('n', '<Leader>ton', require('tigion.utils.toggle').line_numbers, { desc = 'Toggle line numbers (local)' })
 keymap.set('n', '<Leader>tos', '<Cmd>setlocal spell!<CR>', { desc = 'Toggle spell checking (local)' })
