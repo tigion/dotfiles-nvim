@@ -36,4 +36,4 @@ I use a German keyboard layout (qwertz), so I have adjusted some key mappings.
 > - `ü`, `+` -> `[`, `]`
 > - `Ü`, `Ä` -> `{`, `}` (for `*` the default behaviour is used)
 
-- [My Neovim keymaps](config/docs/keymaps.md) (outdated)
+- [My Neovim keymaps](nvim/docs/keymaps.md)
