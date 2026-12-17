@@ -160,4 +160,108 @@ function M.create_autocmds()
   })
 end
 
+---Returns a list of plugin items for the Snacks picker.
+local function plugin_items()
+  local items = {}
+  local max_name_len = 0
+  for _, p in ipairs(vim.pack.get()) do
+    items[#items + 1] = {
+      text = p.spec.name .. p.spec.src, -- searchable text
+      name = p.spec.name,
+      src = p.spec.src,
+      active = p.active,
+      has_update = p.rev_to ~= nil and p.rev ~= p.rev_to,
+      dir = p.path,
+    }
+    if #p.spec.name > max_name_len then max_name_len = #p.spec.name end
+  end
+  table.sort(items, function(a, b)
+    if a.has_update ~= b.has_update then return a.has_update end
+    return a.name < b.name
+  end)
+  return items, max_name_len
+end
+
+---Shows a UI to list all plugins and their status.
+---On enter, opens the plugin's source URL in the default browser.
+function M.show_installed_plugins()
+  local align = Snacks.picker.util.align
+  local truncate = Snacks.picker.util.truncate
+
+  ---Reload the picker items after an action changed the plugin state.
+  local function refresh(picker)
+    picker.opts.items = plugin_items()
+    picker:find()
+  end
+
+  local items, max_name_len = plugin_items()
+  if #items == 0 then
+    vim.notify('No plugins installed', vim.log.levels.INFO)
+    return
+  end
+  if max_name_len > 30 then max_name_len = 30 end
+
+  Snacks.picker({
+    title = 'Plugins',
+    items = items,
+    format = function(item)
+      return {
+        { item.active and '●' or '○', item.has_update and 'DiagnosticWarn' or 'DiagnosticHint' },
+        { ' ' },
+        { align(truncate(item.name, max_name_len), max_name_len), 'SnacksPickerLabel' },
+        { '  ' },
+        { item.has_update and '' or '', item.has_update and 'DiagnosticWarn' or 'DiagnosticHint' },
+        { '  ' },
+        { item.src, 'Comment' },
+      }
+    end,
+    preview = 'none',
+    layout = { preset = 'my_telescope_vertical_no_preview' },
+    confirm = function(picker, item)
+      picker:close()
+      if item and item.src then vim.ui.open(item.src) end
+    end,
+
+    actions = {
+      update = function(picker, item)
+        if not item then return end
+        picker:close()
+        vim.pack.update({ item.name })
+      end,
+
+      update_all = function(picker)
+        picker:close()
+        vim.pack.update()
+      end,
+
+      delete = function(picker, item)
+        if not item then return end
+        local choice = vim.fn.confirm(('Delete plugin "%s"?'):format(item.name), '&Yes\n&No', 2)
+        if choice ~= 1 then return end
+        local ok, err = pcall(vim.pack.del, { item.name }, { force = item.active })
+        if not ok then
+          vim.notify(tostring(err), vim.log.levels.ERROR)
+          return
+        end
+        refresh(picker)
+      end,
+    },
+
+    win = {
+      input = {
+        keys = {
+          ['<c-u>'] = { 'update', mode = { 'n', 'i' }, desc = 'Update' },
+          ['<c-U>'] = { 'update_all', mode = { 'n', 'i' }, desc = 'Update all' },
+          ['<c-x>'] = { 'delete', mode = { 'n', 'i' }, desc = 'Delete' },
+        },
+        footer = ' 󰌑 url · ^u update · ^U all · ^x del ',
+        footer_pos = 'center',
+      },
+    },
+  })
+end
+
+-- Add a user command to show the plugin UI.
+vim.api.nvim_create_user_command('Pack', function() M.show_installed_plugins() end, { desc = 'Show plugin UI' })
+
 return M
