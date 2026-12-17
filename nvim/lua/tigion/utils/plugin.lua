@@ -5,6 +5,7 @@ local M = {}
 ---@field active integer
 ---@field inactive integer
 ---@field updates integer
+---@field last_checked integer
 
 ---@type PluginStats
 local cached_stats = {
@@ -12,7 +13,11 @@ local cached_stats = {
   active = 0,
   inactive = 0,
   updates = 0,
+  last_checked = 0,
 }
+
+local CHECK_INTERVAL = 7200 -- seconds
+local fetching = false
 
 local state_dir = vim.fn.stdpath('state') .. '/tigion'
 local stats_file = state_dir .. '/plugin_stats.json'
@@ -74,15 +79,15 @@ function M.refresh_stats(fetch)
     inactive = count - active,
     updates = updates,
   }
-
-  local changed = not vim.deep_equal(cached_stats, stats)
+  local changed = false
+  for key, value in pairs(stats) do
+    if cached_stats[key] ~= value then
+      cached_stats[key] = value
+      changed = true
+    end
+  end
 
   if not changed then return end
-
-  cached_stats.count = stats.count
-  cached_stats.active = stats.active
-  cached_stats.inactive = stats.inactive
-  cached_stats.updates = stats.updates
 
   save_stats()
 
@@ -107,12 +112,17 @@ function M.updates()
   return updates > 0 and ' ' .. updates or ''
 end
 
-local fetching = false
+---Returns true if we should fetch plugin updates from remote.
+local function should_fetch()
+  if fetching then return false end
+  if not cached_stats.last_checked then return true end
+  return os.time() - cached_stats.last_checked > CHECK_INTERVAL
+end
 
 ---Fetches plugin updates in the background and refreshes the cached stats.
 ---Uses `vim.system` to run in the background, so it doesn't block the main Neovim process.
 function M.fetch_updates()
-  if fetching then return end
+  if not should_fetch() then return end
   fetching = true
   vim.system(
     { vim.v.progpath, '--clean', '--headless', '+lua vim.pack.get(nil, { offline = false })', '+qa!' },
@@ -120,7 +130,10 @@ function M.fetch_updates()
     function(out)
       vim.schedule(function()
         fetching = false
-        if out.code == 0 then M.refresh_stats() end
+        if out.code == 0 then
+          cached_stats.last_checked = os.time()
+          M.refresh_stats()
+        end
       end)
     end
   )
