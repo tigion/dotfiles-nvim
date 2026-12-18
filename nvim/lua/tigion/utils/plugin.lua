@@ -22,6 +22,8 @@ local fetching = false
 local state_dir = vim.fn.stdpath('state') .. '/tigion'
 local stats_file = state_dir .. '/plugin_stats.json'
 
+local ns = vim.api.nvim_create_namespace('plugin_preview')
+
 ---Load cached plugin stats from file.
 local function load_stats()
   local file = io.open(stats_file, 'r')
@@ -170,6 +172,8 @@ local function plugin_items()
       name = p.spec.name,
       src = p.spec.src,
       active = p.active,
+      rev = p.rev,
+      rev_to = p.rev_to,
       has_update = p.rev_to ~= nil and p.rev ~= p.rev_to,
       dir = p.path,
     }
@@ -180,6 +184,81 @@ local function plugin_items()
     return a.name < b.name
   end)
   return items, max_name_len
+end
+
+-- Renders a preview buffer with the given rows of text and highlights.
+local function render(ctx, rows)
+  local lines, marks = {}, {}
+  for i, chunks in ipairs(rows) do
+    local text, col = '', 0
+    for _, chunk in ipairs(chunks) do
+      local s, group
+      if type(chunk) == 'string' then
+        s = chunk
+      else
+        s, group = chunk[1], chunk[2]
+      end
+      if group and s ~= '' then marks[#marks + 1] = { i - 1, col, col + #s, group } end
+      text = text .. s
+      col = col + #s
+    end
+    lines[i] = text
+  end
+
+  ctx.preview:reset()
+  ctx.preview:set_lines(lines)
+  vim.api.nvim_buf_clear_namespace(ctx.buf, ns, 0, -1)
+  for _, m in ipairs(marks) do
+    vim.api.nvim_buf_set_extmark(ctx.buf, ns, m[1], m[2], { end_col = m[3], hl_group = m[4] })
+  end
+end
+
+---Renders a preview similar to the confirmation buffer of `vim.pack.update()`.
+local function preview_plugin(ctx)
+  local item = ctx.item
+  if not item then return end
+
+  local rev, rev_to = item.rev, item.rev_to
+  local has_update = item.has_update and rev_to ~= nil and rev ~= nil
+
+  local rows = {
+    { { '## ' .. item.name, (has_update and 'DiagnosticWarn' or 'DiagnosticHint') } },
+    { 'Path:     ' .. (has_update and '       ' or ''), { item.dir or '?', 'DiagnosticInfo' } },
+    { 'Source:   ' .. (has_update and '       ' or ''), { item.src or '?', 'DiagnosticInfo' } },
+    { 'Revision' .. (has_update and ' before' or '') .. ': ', { rev or '?', 'DiagnosticInfo' } },
+  }
+  if has_update then rows[#rows + 1] = { 'Revision after:  ', { rev_to, 'DiagnosticInfo' } } end
+  rows[#rows + 1] = {}
+  rows[#rows + 1] = has_update and { 'Pending updates:' } or { 'No pending updates.' }
+
+  render(ctx, rows)
+
+  if not has_update then return end
+
+  vim.system({ 'git', '-C', item.dir, 'log', '--format=%h\t%s', rev .. '..' .. rev_to }, { text = true }, function(out)
+    vim.schedule(function()
+      if ctx.item ~= item or not vim.api.nvim_buf_is_valid(ctx.buf) then return end
+
+      local all = vim.list_extend({}, rows)
+      local git_log = out.code == 0 and vim.trim(out.stdout) or ''
+      if git_log == '' then
+        all[#all + 1] = { { '(could not read git log)', 'DiagnosticUnnecessary' } }
+      else
+        for _, l in ipairs(vim.split(git_log, '\n')) do
+          local hash, msg = l:match('^(%x+)\t(.*)$')
+          local is_breaking = msg:match('^%a+%b()!:') ~= nil or msg:match('^%a+!:') ~= nil
+          local git_log_hi = is_breaking and 'Removed' or 'Added'
+          all[#all + 1] = {
+            { '> ', 'DiagnosticUnnecessary' },
+            { hash or l, git_log_hi },
+            { ' │ ', 'DiagnosticUnnecessary' },
+            { msg, git_log_hi },
+          }
+        end
+      end
+      render(ctx, all)
+    end)
+  end)
 end
 
 ---Shows a UI to list all plugins and their status.
@@ -215,8 +294,8 @@ function M.show_installed_plugins()
         { item.src, 'Comment' },
       }
     end,
-    preview = 'none',
-    layout = { preset = 'my_telescope_vertical_no_preview' },
+    preview = preview_plugin, -- 'none',
+    layout = { preset = 'my_telescope_vertical' },
     confirm = function(picker, item)
       picker:close()
       if item and item.src then vim.ui.open(item.src) end
@@ -224,20 +303,18 @@ function M.show_installed_plugins()
 
     actions = {
       update = function(picker, item)
-        if not item then return end
-        picker:close()
-        vim.pack.update({ item.name })
+        if not item or not item.has_update then return end
+        vim.pack.update({ item.name }, { force = true })
+        refresh(picker)
       end,
 
       update_all = function(picker)
-        picker:close()
-        vim.pack.update()
+        vim.pack.update(nil, { force = true })
+        refresh(picker)
       end,
 
       delete = function(picker, item)
         if not item then return end
-        local choice = vim.fn.confirm(('Delete plugin "%s"?'):format(item.name), '&Yes\n&No', 2)
-        if choice ~= 1 then return end
         local ok, err = pcall(vim.pack.del, { item.name }, { force = item.active })
         if not ok then
           vim.notify(tostring(err), vim.log.levels.ERROR)
