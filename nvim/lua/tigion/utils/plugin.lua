@@ -251,10 +251,10 @@ function M.show_installed_plugins()
       input = {
         keys = {
           ['<c-u>'] = { 'update', mode = { 'n', 'i' }, desc = 'Update' },
-          ['<c-U>'] = { 'update_all', mode = { 'n', 'i' }, desc = 'Update all' },
+          ['<c-a>'] = { 'update_all', mode = { 'n', 'i' }, desc = 'Update all' },
           ['<c-x>'] = { 'delete', mode = { 'n', 'i' }, desc = 'Delete' },
         },
-        footer = ' 󰌑 url · ^u update · ^U all · ^x del ',
+        footer = ' 󰌑 url · ^u update · ^a all · ^x del ',
         footer_pos = 'center',
       },
     },
