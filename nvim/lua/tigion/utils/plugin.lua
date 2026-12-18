@@ -235,7 +235,9 @@ local function preview_plugin(ctx)
 
   if not has_update then return end
 
-  vim.system({ 'git', '-C', item.dir, 'log', '--format=%h\t%s', rev .. '..' .. rev_to }, { text = true }, function(out)
+  local cmd = { 'git', '-c', 'gc.auto=0', '-C', item.dir, 'log', '--format=%h\t%s', rev .. '..' .. rev_to }
+
+  vim.system(cmd, { text = true }, function(out)
     vim.schedule(function()
       if ctx.item ~= item or not vim.api.nvim_buf_is_valid(ctx.buf) then return end
 
