@@ -28,6 +28,7 @@ vim.api.nvim_create_autocmd('UIEnter', {
         'jsonls', -- JSON (LSP, json-lsp)
         'lua_ls', -- Lua (LSP, lua-language-server)
         'marksman', -- Markdown (LSP)
+        'oxlint', -- * (LSP, Linter) -- TODO: Needs testing -- Replaces `eslint`
         'phpactor', -- PHP (LSP)
         'ruff', -- Python (LSP, Linter, Formatter)
         'rust_analyzer', -- Rust (LSP)
