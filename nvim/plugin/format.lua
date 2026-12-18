@@ -12,22 +12,11 @@ require('conform').setup({
     jsonc = { 'oxfmt' },
     lua = { 'stylua' },
     markdown = { 'oxfmt', 'markdownlint-cli2' },
-    -- php = { 'pint' }, -- Pint is built on top of PHP-CS-Fixer
-    -- python = { 'isort', 'black' }, -- replaced with ruff-ls
-    -- python = { 'black' }, -- replaced with ruff-ls
-    -- python = { -- ruff is replaced with ruff-ls
-    --   'ruff_fix', -- To fix lint errors. (ruff with argument --fix)
-    --   'ruff_format', -- To run the formatter. (ruff with argument format)
-    -- },
     sh = { 'shfmt' },
     typescript = { 'oxfmt' },
     vue = { 'oxfmt' },
     yaml = { 'oxfmt' },
     zsh = { 'shfmt' },
-    -- gitconfig = { 'trim_whitespace', 'trim_newlines', 'my_auto_indent' },
-    -- gitignore = { 'trim_whitespace', 'trim_newlines' }, -- Do not format.
-    -- tmux = { 'trim_whitespace', 'trim_newlines' }, -- Do not format.
-    -- kitty = { 'trim_whitespace', 'trim_newlines' }, -- Do not format.
     go = { 'gofmt' },
     -- filetypes that don't have other formatters
     ['_'] = { 'trim_whitespace', 'trim_newlines', lsp_format = 'last' },
@@ -46,19 +35,6 @@ require('conform').setup({
     }
   end,
   formatters = {
-    -- black = {
-    --   prepend_args = { '--fast', '--line-length', '120' },
-    -- },
-    -- pint = {
-    --   prepend_args = { '--preset', 'psr12' },
-    -- },
-    -- shfmt = {
-    --   -- Fixed in https://github.com/stevearc/conform.nvim/commit/acc7d93f4a080fec587a99fcb36cffa29adc4bad
-    --   -- shfmt ignores `.editorconfig` in conform.nvim
-    --   -- Workaround: Use `-ci` global in `prepend_args`
-    --   prepend_args = { '-ci' }, -- Switch cases will be indented (--case-indent)
-    -- },
-
     -- Custom formatter to auto indent buffer.
     -- - Indents with neovim's builtin indentation `=`.
     -- - Saves and restores cursor position in ` mark.
