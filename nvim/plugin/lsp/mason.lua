@@ -50,7 +50,8 @@ vim.api.nvim_create_autocmd('UIEnter', {
     mason_tool_installer.setup({
       ensure_installed = {
         'markdownlint-cli2', -- Markdown (Linter, Formatter)
-        'prettier', -- * (Formatter)
+        'oxfmt', -- * (Formatter) -- Replaces `prettier`
+        -- 'prettier', -- * (Formatter) Replaced by `oxfmt`
         'shellcheck', -- Bash (Linter)
         'shfmt', -- Bash, Mksh, Shell (Formatter)
         'stylua', -- Lua (Formatter)

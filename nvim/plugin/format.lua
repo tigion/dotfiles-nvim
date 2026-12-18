@@ -5,13 +5,13 @@ vim.pack.add({
 
 require('conform').setup({
   formatters_by_ft = {
-    css = { 'prettier' },
-    html = { 'prettier' },
-    javascript = { 'prettier' },
-    json = { 'prettier' },
-    jsonc = { 'prettier' },
+    css = { 'oxfmt' },
+    html = { 'oxfmt' },
+    javascript = { 'oxfmt' },
+    json = { 'oxfmt' },
+    jsonc = { 'oxfmt' },
     lua = { 'stylua' },
-    markdown = { 'prettier', 'markdownlint-cli2' },
+    markdown = { 'oxfmt', 'markdownlint-cli2' },
     -- php = { 'pint' }, -- Pint is built on top of PHP-CS-Fixer
     -- python = { 'isort', 'black' }, -- replaced with ruff-ls
     -- python = { 'black' }, -- replaced with ruff-ls
@@ -20,9 +20,9 @@ require('conform').setup({
     --   'ruff_format', -- To run the formatter. (ruff with argument format)
     -- },
     sh = { 'shfmt' },
-    typescript = { 'prettier' },
-    vue = { 'prettier' },
-    yaml = { 'prettier' },
+    typescript = { 'oxfmt' },
+    vue = { 'oxfmt' },
+    yaml = { 'oxfmt' },
     zsh = { 'shfmt' },
     -- gitconfig = { 'trim_whitespace', 'trim_newlines', 'my_auto_indent' },
     -- gitignore = { 'trim_whitespace', 'trim_newlines' }, -- Do not format.
